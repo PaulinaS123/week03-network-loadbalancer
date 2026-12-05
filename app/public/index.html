@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TravelHub | Network Lab</title>
+  <link rel="icon" href="data:,">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f8f7f1;
+      color: #26332e;
+    }
+
+    header {
+      background: white;
+      border-bottom: 1px solid #dfe9df;
+      padding: 22px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: bold;
+      color: #245447;
+    }
+
+    header span {
+      font-size: 13px;
+      color: #5a6d60;
+    }
+
+    main {
+      max-width: 650px;
+      margin: 70px auto;
+      padding: 24px;
+    }
+
+    h1 {
+      font-size: 32px;
+      color: #245447;
+      margin-bottom: 12px;
+    }
+
+    p {
+      line-height: 1.6;
+      color: #5a6d60;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #dfe9df;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .label {
+      color: #5a6d60;
+      font-size: 14px;
+    }
+
+    #server {
+      color: #245447;
+      font-size: 36px;
+      margin: 16px 0;
+    }
+
+    #hostname {
+      font-family: monospace;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    #status {
+      color: #245447;
+      background: #dfe9df;
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      margin: 18px 0;
+    }
+
+    #status.error {
+      color: #a12626;
+      background: #fce8e8;
+    }
+
+    button {
+      width: 100%;
+      background: #245447;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #193e34;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #5a6d60;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">TravelHub</div>
+    <span>AD371 | Network Topology Lab</span>
+  </header>
+
+  <main>
+    <h1>Load Balancing Demo</h1>
+
+    <p>
+      Verify traffic distribution and availability across
+      isolated backend instances.
+    </p>
+
+    <section class="card">
+      <div class="label">Responding server</div>
+
+      <h2 id="server">Waiting...</h2>
+
+      <div id="hostname">No request yet</div>
+
+      <div id="status" role="status">Ready</div>
+
+      <button id="requestButton">
+        Send New Request
+      </button>
+    </section>
+
+    <footer>
+      Nginx · Docker Compose · Private Backend Network
+    </footer>
+  </main>
+
+  <script>
+    const button = document.getElementById("requestButton");
+    const server = document.getElementById("server");
+    const hostname = document.getElementById("hostname");
+    const status = document.getElementById("status");
+
+    async function sendRequest() {
+      button.disabled = true;
+
+      try {
+        const response = await fetch("/api/server", {
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        server.textContent = data.serverId;
+        hostname.textContent = data.hostname;
+
+        status.textContent = `HTTP ${response.status} OK`;
+        status.classList.remove("error");
+
+      } catch (error) {
+        server.textContent = "Unavailable";
+        hostname.textContent = "Request failed";
+        status.textContent = error.message;
+        status.classList.add("error");
+
+        console.error(error);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    button.addEventListener("click", sendRequest);
+
+    sendRequest();
+  </script>
+
+</body>
+</html>
